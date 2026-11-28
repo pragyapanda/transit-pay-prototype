@@ -1,0 +1,827 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ferrow Transit Pay</title>
+<meta name="description" content="Concept prototype: a rider payment app and an agency payment console for an invented US transit agency. All data is simulated.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f4f7; --panel:#ffffff; --ink:#0f1729; --ink2:#4a5568; --ink3:#8a94a6; --line:#e4e7ee;
+  --brand:#1747d6; --brand2:#0f2f99; --brandSoft:#e8eefd;
+  --ok:#0f8a5f; --okSoft:#e3f5ec; --warn:#b26b00; --warnSoft:#fdf1dc; --bad:#c8312b; --badSoft:#fce8e7;
+  --info:#5b47c9; --infoSoft:#eeebfb; --muted:#5f6b7d; --mutedSoft:#eef0f4;
+  --radius:14px; --shadow:0 1px 2px rgba(15,23,41,.06),0 8px 24px rgba(15,23,41,.06);
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.num{font-variant-numeric:tabular-nums}
+/* top bar */
+.top{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1280px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:16px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:700;letter-spacing:-.01em}
+.logo-mark{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--brand),#4f7cff);display:grid;place-items:center;color:#fff;font-size:15px}
+.logo small{display:block;font-weight:500;color:var(--ink3);font-size:11px;letter-spacing:0}
+.tabs{display:flex;background:var(--mutedSoft);border-radius:10px;padding:3px;margin-left:auto}
+.tabs button{white-space:nowrap;padding:7px 14px;border-radius:8px;font-weight:600;color:var(--ink2);font-size:13px}
+.tabs button[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.sim{font-size:11px;font-weight:600;color:var(--warn);background:var(--warnSoft);padding:4px 8px;border-radius:999px;white-space:nowrap}
+.try-btn{display:none;font-size:12px;font-weight:600;color:var(--brand);background:var(--brandSoft);padding:6px 10px;border-radius:8px}
+.view{display:none}.view.on{display:block}
+/* rider layout */
+.rider-wrap{max-width:1280px;margin:0 auto;padding:28px 20px 48px;display:grid;grid-template-columns:minmax(0,1fr) 390px minmax(0,1fr);gap:32px;align-items:start}
+.side{padding-top:8px}
+.side h2{font-size:22px;letter-spacing:-.02em;margin:0 0 6px}
+.side p{color:var(--ink2);margin:0 0 14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.try{padding:16px 18px}
+.try h3{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--brand)}
+.try ol{margin:0;padding-left:20px;color:var(--ink2)}
+.try li{margin-bottom:8px}.try li b{color:var(--ink)}
+.facts{padding:14px 18px;margin-top:14px}
+.fact{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.fact:last-child{border:0}.fact span{color:var(--ink3)}
+/* phone */
+.phone{width:390px;height:800px;border-radius:52px;background:#0c0f17;padding:12px;box-shadow:0 30px 60px rgba(15,23,41,.25),inset 0 0 0 2px #2a2f3a;position:relative}
+.screen{width:100%;height:100%;border-radius:42px;background:#f6f7fb;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.notch{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:110px;height:30px;background:#0c0f17;border-radius:20px;z-index:5}
+.status{height:48px;flex:none;display:flex;justify-content:space-between;align-items:flex-end;padding:0 30px 6px;font-size:13px;font-weight:600}
+.app{flex:1;overflow-y:auto;padding:6px 18px 18px;scrollbar-width:none}
+.app::-webkit-scrollbar{display:none}
+.nav{flex:none;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid var(--line);padding:8px 6px 22px}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;color:var(--ink3);padding:4px 0}
+.nav button svg{width:22px;height:22px}
+.nav button.on{color:var(--brand)}
+.hello{display:flex;justify-content:space-between;align-items:center;margin:6px 0 14px}
+.hello h1{font-size:20px;margin:0;letter-spacing:-.02em}
+.hello p{margin:0;color:var(--ink3);font-size:12px}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--brandSoft);color:var(--brand);display:grid;place-items:center;font-weight:700}
+.balance{background:linear-gradient(145deg,#0f2f99,#1747d6 60%,#3a6bff);color:#fff;border-radius:20px;padding:18px;position:relative;overflow:hidden}
+.balance:after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.08)}
+.balance .lbl{font-size:12px;opacity:.8}
+.balance .amt{font-size:32px;font-weight:700;letter-spacing:-.02em;margin:2px 0 12px}
+.balance .row{display:flex;gap:8px;position:relative;z-index:1}
+.pill-btn{background:rgba(255,255,255,.16);color:#fff;padding:8px 12px;border-radius:10px;font-weight:600;font-size:13px}
+.pill-btn.solid{background:#fff;color:var(--brand2)}
+.sec{margin-top:16px}
+.sec-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.sec-h h3{margin:0;font-size:14px}
+.sec-h button{font-size:12px;color:var(--brand);font-weight:600}
+.cap{padding:14px}
+.cap-top{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:8px}
+.cap-top b{font-size:15px}
+.bar{height:10px;border-radius:99px;background:var(--mutedSoft);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#3a6bff,var(--brand));transition:width .5s ease}
+.bar.done i{background:linear-gradient(90deg,#20b37a,var(--ok))}
+.cap-note{font-size:12px;color:var(--ink2);margin-top:8px}
+.cap-note.done{color:var(--ok);font-weight:600}
+.mini{display:flex;justify-content:space-between;font-size:11px;color:var(--ink3);margin-top:10px}
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.act{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:600}
+.act .ic{width:36px;height:36px;border-radius:10px;background:var(--brandSoft);color:var(--brand);display:grid;place-items:center}
+.act.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+.act.primary .ic{background:rgba(255,255,255,.18);color:#fff}
+.list{padding:2px 14px}
+.li{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.li:last-child{border:0}
+.li .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;background:var(--mutedSoft);color:var(--ink2)}
+.li .mid{flex:1;min-width:0}
+.li .t{font-weight:600;font-size:13px}
+.li .s{font-size:11px;color:var(--ink3)}
+.li .r{text-align:right;font-weight:600;font-size:13px}
+.badge{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:99px;letter-spacing:.01em}
+.b-ok{background:var(--okSoft);color:var(--ok)}.b-bad{background:var(--badSoft);color:var(--bad)}
+.b-warn{background:var(--warnSoft);color:var(--warn)}.b-info{background:var(--infoSoft);color:var(--info)}
+.b-mut{background:var(--mutedSoft);color:var(--muted)}.b-brand{background:var(--brandSoft);color:var(--brand)}
+.alert{display:flex;gap:10px;padding:12px 14px;border-radius:14px;background:var(--badSoft);color:#7d1d19;font-size:12.5px;margin-bottom:12px;align-items:flex-start}
+.alert b{display:block;font-size:13px;color:var(--bad)}
+.alert button{margin-top:6px;font-weight:700;color:var(--bad);font-size:12.5px;text-decoration:underline}
+.alert.ok{background:var(--okSoft);color:#0b5b3f}.alert.ok b{color:var(--ok)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px;border-radius:12px;font-weight:700;font-size:14px;background:var(--brand);color:#fff}
+.btn:disabled{opacity:.55;cursor:default}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.danger{background:var(--bad)}
+.btn+.btn{margin-top:8px}
+/* ticket */
+.ticket{padding:18px;text-align:center}
+.ticket .agency{font-size:12px;color:var(--ink3);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.ticket h2{margin:4px 0 2px;font-size:18px}
+.qr{width:212px;height:212px;margin:16px auto 10px;padding:10px;background:#fff;border-radius:14px;border:1px solid var(--line)}
+.qr svg{width:100%;height:100%;display:block}
+.refresh{font-size:11.5px;color:var(--ink3)}
+.perf{border-top:2px dashed var(--line);margin:16px -18px 14px;position:relative}
+.perf:before,.perf:after{content:"";position:absolute;top:-11px;width:20px;height:20px;border-radius:50%;background:#f6f7fb}
+.perf:before{left:-10px}.perf:after{right:-10px}
+.kv{display:flex;justify-content:space-between;font-size:12.5px;padding:4px 0}.kv span{color:var(--ink3)}
+/* wallet */
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:9px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;font-weight:600;font-size:13px}
+.chip.on{border-color:var(--brand);background:var(--brandSoft);color:var(--brand)}
+.pm{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;width:100%;text-align:left}
+.pm+.pm{margin-top:8px}
+.pm.on{border-color:var(--brand);box-shadow:0 0 0 3px var(--brandSoft)}
+.pm .cc{width:40px;height:28px;border-radius:6px;background:linear-gradient(135deg,#1d2433,#3c4559);color:#fff;font-size:9px;font-weight:700;display:grid;place-items:center;letter-spacing:.04em}
+.pm .cc.alt{background:linear-gradient(135deg,#5b47c9,#8a78ef)}
+.pm .mid{flex:1}.pm .t{font-weight:600;font-size:13px}.pm .s{font-size:11px;color:var(--ink3)}
+.radio{width:18px;height:18px;border-radius:50%;border:2px solid var(--line)}
+.pm.on .radio{border:5px solid var(--brand)}
+.hint{font-size:11.5px;color:var(--ink3);margin-top:8px}
+/* sheet */
+.scrim{position:absolute;inset:0;background:rgba(10,14,25,.42);opacity:0;pointer-events:none;transition:opacity .2s;z-index:10}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:24px 24px 0 0;padding:10px 18px 28px;transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);z-index:11;max-height:88%;overflow-y:auto}
+.sheet.on{transform:none}
+.grab{width:38px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 12px}
+.sheet h2{margin:0 0 4px;font-size:18px;letter-spacing:-.01em}
+.sheet .sub{color:var(--ink2);font-size:13px;margin:0 0 14px}
+.prod{display:flex;align-items:center;justify-content:space-between;width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;text-align:left}
+.prod+.prod{margin-top:8px}
+.prod.on{border-color:var(--brand);box-shadow:0 0 0 3px var(--brandSoft)}
+.prod .t{font-weight:600}.prod .s{font-size:11.5px;color:var(--ink3)}
+.prod .p{font-weight:700}
+.label{font-size:12px;font-weight:600;color:var(--ink2);margin:14px 0 8px}
+.spin{width:16px;height:16px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.big-ic{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;margin:6px auto 12px}
+.center{text-align:center}
+.toast{position:absolute;left:16px;right:16px;top:56px;background:#0f1729;color:#fff;border-radius:12px;padding:11px 14px;font-size:12.5px;z-index:20;transform:translateY(-220%);opacity:0;transition:transform .25s,opacity .2s;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.toast.on{transform:none;opacity:1}
+/* console */
+.con{max-width:1280px;margin:0 auto;padding:24px 20px 48px}
+.con-h{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.con-h h2{margin:0;font-size:22px;letter-spacing:-.02em}
+.con-h p{margin:2px 0 0;color:var(--ink2)}
+.con-try{font-size:12.5px;color:var(--ink2);background:var(--brandSoft);border-radius:10px;padding:8px 12px;max-width:520px}
+.con-try b{color:var(--brand)}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.kpi{padding:14px 16px}
+.kpi .l{font-size:12px;color:var(--ink3);font-weight:500}
+.kpi .v{font-size:22px;font-weight:700;letter-spacing:-.02em;margin-top:2px}
+.kpi .d{font-size:11.5px;color:var(--ink3);margin-top:2px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+.panel-h{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.panel-h h3{margin:0;font-size:14px}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.filters button{font-size:12px;font-weight:600;padding:5px 10px;border-radius:8px;color:var(--ink2);background:var(--mutedSoft)}
+.filters button.on{background:var(--ink);color:#fff}
+.tbl-wrap{overflow-x:auto;max-height:560px;overflow-y:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{position:sticky;top:0;background:#fafbfc;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink3);font-weight:600;padding:9px 16px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+td.desc{white-space:normal;min-width:170px}
+tr.row{cursor:pointer}tr.row:hover td{background:#f8f9fc}
+tr.row.new td{animation:flash 2.4s ease}
+@keyframes flash{0%{background:#fff6d6}100%{background:transparent}}
+td.amt{text-align:right;font-weight:600}th.amt{text-align:right}
+.mono{font-family:var(--mono);font-size:12px;color:var(--ink2)}
+.side-col>.card+.card{margin-top:16px}
+.reasons{padding:12px 16px 16px}
+.rs{margin-bottom:10px}
+.rs-top{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px}
+.rs-top span:last-child{color:var(--ink3)}
+.rs .bar{height:8px}.rs .bar i{background:var(--bad);opacity:.85}
+.rs .bar.soft i{background:#e7837e}
+.settle{padding:6px 16px 16px}
+.srow{display:flex;justify-content:space-between;padding:8px 0;font-size:13px;border-bottom:1px solid var(--line)}
+.srow span:first-child{color:var(--ink2)}
+.srow.total{border:0;font-weight:700;font-size:15px;padding-top:12px}
+.payout{margin-top:6px;font-size:12px;color:var(--ink3)}
+/* drawer */
+.dscrim{position:fixed;inset:0;background:rgba(10,14,25,.35);z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.dscrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:420px;max-width:100%;background:#fff;z-index:41;transform:translateX(102%);transition:transform .28s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;box-shadow:-10px 0 40px rgba(0,0,0,.12)}
+.drawer.on{transform:none}
+.dh{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:flex-start}
+.dh h3{margin:0;font-size:22px;letter-spacing:-.02em}
+.x{width:32px;height:32px;border-radius:8px;background:var(--mutedSoft);font-size:18px;line-height:1}
+.db{flex:1;overflow-y:auto;padding:16px 20px}
+.dl{display:flex;justify-content:space-between;padding:7px 0;font-size:13px;border-bottom:1px dashed var(--line)}
+.dl span:first-child{color:var(--ink3)}
+.tl{margin:14px 0 0;padding:0;list-style:none}
+.tl li{position:relative;padding:0 0 12px 20px;font-size:12.5px}
+.tl li:before{content:"";position:absolute;left:4px;top:5px;width:8px;height:8px;border-radius:50%;background:var(--brand)}
+.tl li:after{content:"";position:absolute;left:7.5px;top:15px;bottom:0;width:1px;background:var(--line)}
+.tl li:last-child:after{display:none}
+.tl li.bad:before{background:var(--bad)}.tl li.ok:before{background:var(--ok)}.tl li.info:before{background:var(--info)}
+.tl small{display:block;color:var(--ink3)}
+.df{padding:16px 20px;border-top:1px solid var(--line)}
+.field{margin-top:12px}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--ink2);margin-bottom:6px}
+.field input,.field select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff}
+.seg{display:flex;background:var(--mutedSoft);border-radius:10px;padding:3px}
+.seg button{flex:1;padding:7px;border-radius:8px;font-weight:600;font-size:12.5px;color:var(--ink2)}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.foot{max-width:1280px;margin:0 auto;padding:0 20px 32px;color:var(--ink3);font-size:12px}
+.try-pop{display:none}
+@media (max-width:1100px){
+  .rider-wrap{grid-template-columns:390px minmax(0,1fr)}
+  .rider-wrap .side.right{display:none}
+  .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .grid{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:640px){
+  .top-in{padding:8px 16px;gap:10px}
+  .logo small,.sim .long{display:none}
+  .tabs button{padding:6px 9px;font-size:12px}
+  .logo>div:last-child{display:none}
+  .sim{padding:3px 6px;font-size:10px}
+  .try-btn{padding:5px 8px}
+  .try-btn{display:inline-block}
+  .rider-wrap{display:block;padding:0}
+  .rider-wrap .side{display:none}
+  .phone{width:100%;height:calc(100dvh - 53px);border-radius:0;padding:0;box-shadow:none;background:none}
+  .screen{border-radius:0}
+  .notch{display:none}
+  .status{display:none}
+  .app{padding-top:14px}
+  .nav{padding-bottom:max(10px,env(safe-area-inset-bottom))}
+  .toast{top:12px}
+  .con{padding:16px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .try-pop.on{display:block;position:fixed;left:12px;right:12px;top:60px;z-index:60}
+  .foot{display:none}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="logo"><div class="logo-mark">F</div><div>Ferrow<small>Transit pay for Calder Bay Transit</small></div></div>
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="rider">Rider app</button>
+      <button role="tab" aria-selected="false" data-tab="console">Agency console</button>
+    </div>
+    <span class="sim"><span class="long">Concept prototype · </span>simulated<span class="long"> data</span></span>
+    <button class="try-btn" id="tryToggle">Try this</button>
+  </div>
+</header>
+
+<div class="card try try-pop" id="tryPop">
+  <h3>Try this</h3>
+  <ol>
+    <li><b>Tap to ride</b> twice. Watch the daily cap fill, then ride free.</li>
+    <li><b>Buy</b> a 7 day pass with the card ending 0002. It declines; recover with the other card.</li>
+    <li>Open <b>Agency console</b>, click your purchase, and <b>refund</b> it.</li>
+  </ol>
+</div>
+
+<!-- RIDER -->
+<main class="view on" id="view-rider">
+  <div class="rider-wrap">
+    <aside class="side">
+      <h2>The rider side</h2>
+      <p>One account for every way to pay: tap a card, scan a QR ticket, or buy a pass. Fares cap automatically, so riders never overpay and never have to guess which pass to buy.</p>
+      <div class="card try">
+        <h3>Try this</h3>
+        <ol>
+          <li><b>Tap to ride</b> twice on Home. The second ride costs $1.00 because it hits the daily cap. The third is free.</li>
+          <li>Tap <b>Buy pass</b>, pick the 7 day pass, choose the card ending <b>0002</b> and pay. It declines. Recover with the card ending 4242.</li>
+          <li>Switch to <b>Agency console</b>. Your purchase is at the top of the feed. Click it and issue a refund.</li>
+        </ol>
+      </div>
+      <div class="card facts">
+        <div class="fact"><span>Base fare</span><b>$2.00</b></div>
+        <div class="fact"><span>Daily cap</span><b>$5.00</b></div>
+        <div class="fact"><span>Weekly cap</span><b>$20.00</b></div>
+        <div class="fact"><span>Test cards</span><b class="num">4242 · 0002</b></div>
+      </div>
+    </aside>
+
+    <div class="phone">
+      <div class="screen" id="screen">
+        <div class="notch"></div>
+        <div class="status"><span>9:41</span><span>●●● ⚡</span></div>
+        <div class="toast" id="toast"></div>
+        <div class="app" id="app"></div>
+        <nav class="nav" id="nav"></nav>
+        <div class="scrim" id="scrim"></div>
+        <div class="sheet" id="sheet"></div>
+      </div>
+    </div>
+
+    <aside class="side right">
+      <h2>What's simulated</h2>
+      <p>Nothing here talks to a bank or a processor. Taps, authorizations, declines and settlement are all generated in your browser so the flows can be clicked through end to end.</p>
+      <div class="card facts">
+        <div class="fact"><span>Visa 4242 4242 4242 4242</span><b style="color:var(--ok)">Approves</b></div>
+        <div class="fact"><span>Visa 4000 0000 0000 0002</span><b style="color:var(--bad)">Declines</b></div>
+        <div class="fact"><span>Agency</span><b>Calder Bay Transit (fictional)</b></div>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<!-- CONSOLE -->
+<main class="view" id="view-console">
+  <div class="con">
+    <div class="con-h">
+      <div>
+        <h2>Payments overview</h2>
+        <p>Calder Bay Transit · Ferrow Gateway · today, live feed (simulated)</p>
+      </div>
+      <div class="con-try"><b>Try this:</b> click any captured row and refund it. Settlement updates as you go. Purchases you make in the rider app land at the top.</div>
+    </div>
+    <div class="kpis" id="kpis"></div>
+    <div class="grid">
+      <section class="card">
+        <div class="panel-h">
+          <h3>Transactions</h3>
+          <div class="filters" id="filters"></div>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Time</th><th>Transaction</th><th>Channel</th><th>Card</th><th>Status</th><th class="amt">Amount</th></tr></thead>
+            <tbody id="feed"></tbody>
+          </table>
+        </div>
+      </section>
+      <div class="side-col">
+        <section class="card">
+          <div class="panel-h"><h3>Why payments declined</h3><span class="badge b-bad" id="declineCount"></span></div>
+          <div class="reasons" id="reasons"></div>
+        </section>
+        <section class="card">
+          <div class="panel-h"><h3>Settlement, today's batch</h3><span class="badge b-warn">Open</span></div>
+          <div class="settle" id="settle"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="dscrim" id="dscrim"></div>
+<aside class="drawer" id="drawer" aria-label="Transaction detail"></aside>
+
+<p class="foot">Ferrow, Calder Bay Transit and every rider, card and transaction shown here are invented for a concept prototype. Card numbers are public test numbers.</p>
+
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const money = n => (n < 0 ? '−' : '') + '$' + Math.abs(n).toFixed(2);
+const FARE = 2, DAY_CAP = 5, WEEK_CAP = 20;
+
+/* ---------- icons ---------- */
+const I = {
+  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+  ticket:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4"/></svg>',
+  wallet:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2"/><path d="M6 6V5a2 2 0 0 1 2-2h9"/></svg>',
+  trips:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M8 21l2-4M16 21l-2-4"/><circle cx="9" cy="14" r=".5"/><circle cx="15" cy="14" r=".5"/></svg>',
+  tap:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8a8 8 0 0 1 12 0M8.5 11a4.5 4.5 0 0 1 7 0"/><circle cx="12" cy="15" r="1.5"/><path d="M12 17v4"/></svg>',
+  pass:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v8a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2z"/><path d="M12 6v12" stroke-dasharray="2 2"/></svg>',
+  plus:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  bus:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 11h16M8 21v-3M16 21v-3"/></svg>',
+  rail:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="3" width="12" height="14" rx="3"/><path d="M6 10h12M9 21l1.5-4M15 21l-1.5-4"/></svg>',
+  check:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+  alert:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 8v5M12 16.5v.01"/><circle cx="12" cy="12" r="9"/></svg>',
+  card:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg>'
+};
+
+/* ---------- rider state ---------- */
+const cards = [
+  {id:'c1', label:'Visa •••• 4242', num:'4242 4242 4242 4242', ok:true, exp:'12/29', cls:''},
+  {id:'c2', label:'Visa •••• 0002', num:'4000 0000 0000 0002', ok:false, exp:'08/28', cls:'alt', reason:'Insufficient funds'}
+];
+const products = [
+  {id:'single', name:'Single ride', desc:'Valid 2 hours with free transfers', price:2},
+  {id:'day', name:'Day pass', desc:'Unlimited rides until 3 AM', price:5},
+  {id:'week', name:'7 day pass', desc:'Unlimited rides for 7 days', price:20},
+  {id:'month', name:'30 day pass', desc:'Unlimited rides for 30 days', price:72}
+];
+const R = {
+  screen:'home', wallet:3.50, owed:0,
+  spentToday:2, spentWeek:11,
+  pass:null, card:'c1', sel:'week', topup:20,
+  trips:[
+    {t:'7:52 AM', day:'Today', route:'Route 14 · Harbor Loop', mode:'bus', fare:2, note:'Wallet'},
+    {t:'6:18 PM', day:'Yesterday', route:'Blue Line · Fenwick to Docks', mode:'rail', fare:1, note:'Daily cap reached'},
+    {t:'12:40 PM', day:'Yesterday', route:'Route 7 · Crosstown', mode:'bus', fare:2, note:'Wallet'},
+    {t:'8:05 AM', day:'Yesterday', route:'Blue Line · Docks to Fenwick', mode:'rail', fare:2, note:'Wallet'},
+    {t:'5:47 PM', day:'Mon', route:'Route 14 · Harbor Loop', mode:'bus', fare:2, note:'Wallet'},
+    {t:'8:11 AM', day:'Mon', route:'Route 14 · Harbor Loop', mode:'bus', fare:2, note:'Wallet'}
+  ],
+  routes:[['Route 14 · Harbor Loop','bus'],['Blue Line · Fenwick to Docks','rail'],['Route 22 · Airport Express','bus'],['Green Line · Mill St to Pier 9','rail'],['Route 7 · Crosstown','bus']],
+  ri:0, qrSeed:1, qrLeft:30, busy:false
+};
+
+const app = $('#app'), nav = $('#nav'), sheet = $('#sheet'), scrim = $('#scrim');
+
+function toast(msg){
+  const t = $('#toast'); t.innerHTML = msg; t.classList.add('on');
+  clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2600);
+}
+
+function nowStr(){ return timeOf(nowMins()); }
+
+function capCard(){
+  const pct = Math.min(100, R.spentToday / DAY_CAP * 100);
+  const done = R.spentToday >= DAY_CAP;
+  const left = Math.max(0, DAY_CAP - R.spentToday);
+  const wpct = Math.min(100, R.spentWeek / WEEK_CAP * 100);
+  let note;
+  if (R.pass) note = `<div class="cap-note done">Your ${R.pass.name.toLowerCase()} covers every ride. Caps are paused.</div>`;
+  else if (done) note = `<div class="cap-note done">You've hit your daily cap. Rides are free until 3 AM.</div>`;
+  else note = `<div class="cap-note">${money(left)} more and the rest of today's rides are free. No pass needed.</div>`;
+  return `<div class="card cap" id="capCard">
+    <div class="cap-top"><span>Daily fare cap</span><b class="num">${money(Math.min(R.spentToday,DAY_CAP))} <span style="color:var(--ink3);font-weight:500">/ ${money(DAY_CAP)}</span></b></div>
+    <div class="bar ${done?'done':''}"><i style="width:${pct}%"></i></div>
+    ${note}
+    <div class="mini"><span>Weekly cap ${money(Math.min(R.spentWeek,WEEK_CAP))} / ${money(WEEK_CAP)}</span><span>${Math.round(wpct)}%</span></div>
+  </div>`;
+}
+
+function tripRow(tr){
+  const free = tr.fare === 0;
+  const badge = tr.note === 'Daily cap reached' || tr.note === 'Capped, free ride' ? `<span class="badge b-ok">${free?'Free · capped':'Cap reached'}</span>`
+    : tr.note === 'Pass' ? '<span class="badge b-brand">Pass</span>'
+    : tr.note === 'Owed' ? '<span class="badge b-bad">Owed</span>' : '';
+  return `<div class="li"><div class="ic">${I[tr.mode]}</div><div class="mid"><div class="t">${tr.route}</div><div class="s">${tr.day} · ${tr.t} ${badge}</div></div><div class="r num">${free?'$0.00':money(tr.fare)}</div></div>`;
+}
+
+function owedAlert(){
+  if (!R.owed) return '';
+  return `<div class="alert"><div style="color:var(--bad)">${I.alert.replace('26','20').replace('26','20')}</div><div><b>You rode with ${money(R.owed)} owed</b>Your wallet ran short, so we let you board anyway. Top up to settle it before your next ride.<br><button data-go="wallet">Settle now</button></div></div>`;
+}
+
+const screens = {
+  home(){
+    return `
+    <div class="hello"><div><p>Good morning</p><h1>Sam</h1></div><div class="avatar">S</div></div>
+    ${owedAlert()}
+    <div class="balance">
+      <div class="lbl">Ferrow wallet</div>
+      <div class="amt num">${money(R.wallet)}</div>
+      <div class="row"><button class="pill-btn solid" data-go="wallet">Top up</button><button class="pill-btn" data-go="ticket">Show ticket</button></div>
+    </div>
+    <div class="sec">${capCard()}</div>
+    <div class="sec actions">
+      <button class="act primary" id="tapBtn"><span class="ic">${I.tap}</span>Tap to ride</button>
+      <button class="act" data-act="buy"><span class="ic">${I.pass}</span>Buy pass</button>
+      <button class="act" data-go="wallet"><span class="ic">${I.plus}</span>Add money</button>
+    </div>
+    ${R.pass ? `<div class="sec card" style="padding:12px 14px;display:flex;justify-content:space-between;align-items:center"><div><div style="font-weight:600">${R.pass.name}</div><div style="font-size:11.5px;color:var(--ink3)">Active · ${R.pass.until}</div></div><span class="badge b-brand">Active</span></div>`:''}
+    <div class="sec"><div class="sec-h"><h3>Recent trips</h3><button data-go="trips">See all</button></div>
+      <div class="card list">${R.trips.slice(0,3).map(tripRow).join('')}</div></div>`;
+  },
+  ticket(){
+    return `
+    <div class="hello"><div><p>Board with</p><h1>Your ticket</h1></div></div>
+    <div class="card ticket">
+      <div class="agency">Calder Bay Transit</div>
+      <h2>${R.pass ? R.pass.name : 'Pay as you go'}</h2>
+      <div style="font-size:12px;color:var(--ink3)">${R.pass ? 'Unlimited rides · '+R.pass.until : 'Fare charged at the gate, capped daily'}</div>
+      <div class="qr" id="qr">${qrSvg(R.qrSeed)}</div>
+      <div class="refresh">Code refreshes in <b class="num" id="qrLeft">${R.qrLeft}s</b> so screenshots can't be reused</div>
+      <div class="perf"></div>
+      <div class="kv"><span>Rider</span><b>Sam R.</b></div>
+      <div class="kv"><span>Pays from</span><b>${R.pass ? 'Pass' : 'Wallet · '+money(R.wallet)}</b></div>
+      <div class="kv"><span>Today</span><b>${money(Math.min(R.spentToday,DAY_CAP))} of ${money(DAY_CAP)} cap</b></div>
+    </div>
+    <div class="sec"><button class="btn" id="tapBtn">${I.tap} Simulate a scan at the gate</button></div>
+    <p class="hint center">Riders can also tap a contactless card. Both go to the same account, so both count toward the cap.</p>`;
+  },
+  wallet(){
+    const pmList = cards.map(c => `<button class="pm ${R.card===c.id?'on':''}" data-card="${c.id}"><div class="cc ${c.cls}">VISA</div><div class="mid"><div class="t">${c.label}</div><div class="s">Expires ${c.exp} · test card${c.ok?'':', always declines'}</div></div><span class="radio"></span></button>`).join('');
+    return `
+    <div class="hello"><div><p>Ferrow wallet</p><h1 class="num">${money(R.wallet)}</h1></div></div>
+    ${owedAlert()}
+    <div class="card" style="padding:14px">
+      <div class="label" style="margin-top:0">Add money</div>
+      <div class="chips">${[10,20,40].map(a=>`<button class="chip ${R.topup===a?'on':''}" data-topup="${a}">$${a}</button>`).join('')}</div>
+      <div class="label">Pay with</div>
+      ${pmList}
+      <div class="sec"><button class="btn" id="topupBtn">Add ${money(R.topup)}</button></div>
+      ${R.owed ? `<p class="hint">${money(R.owed)} owed comes out of this top up first.</p>`:''}
+    </div>
+    <p class="hint">Test cards only. Pick the card ending 0002 to see how a decline is handled.</p>`;
+  },
+  trips(){
+    const groups = {};
+    R.trips.forEach(t => (groups[t.day] = groups[t.day] || []).push(t));
+    const wk = Math.min(R.spentWeek, WEEK_CAP);
+    return `
+    <div class="hello"><div><p>This week</p><h1>Trips</h1></div></div>
+    <div class="card cap"><div class="cap-top"><span>Weekly cap</span><b class="num">${money(wk)} / ${money(WEEK_CAP)}</b></div><div class="bar ${wk>=WEEK_CAP?'done':''}"><i style="width:${wk/WEEK_CAP*100}%"></i></div><div class="cap-note">${R.trips.length} trips this week. Riding more never costs more than ${money(WEEK_CAP)}.</div></div>
+    ${Object.entries(groups).map(([d,ts])=>`<div class="sec"><div class="sec-h"><h3>${d}</h3></div><div class="card list">${ts.map(tripRow).join('')}</div></div>`).join('')}`;
+  }
+};
+
+function renderNav(){
+  nav.innerHTML = [['home','Home'],['ticket','Ticket'],['wallet','Wallet'],['trips','Trips']]
+    .map(([k,l]) => `<button class="${R.screen===k?'on':''}" data-go="${k}">${I[k]}${l}</button>`).join('');
+}
+function render(){ app.innerHTML = screens[R.screen](); renderNav(); }
+function go(s){ R.screen = s; render(); app.scrollTop = 0; }
+
+/* ---------- QR (decorative, not a real encoding) ---------- */
+function rng(seed){ let s = seed >>> 0 || 1; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
+function qrSvg(seed){
+  const N = 25, r = rng(seed * 7919), cells = [];
+  const finder = (x,y) => { for (let i=0;i<7;i++) for (let j=0;j<7;j++){ const e = i===0||i===6||j===0||j===6, c = i>=2&&i<=4&&j>=2&&j<=4; if (e||c) cells.push([x+i,y+j]); } };
+  const inF = (x,y) => (x<8&&y<8)||(x>16&&y<8)||(x<8&&y>16);
+  finder(0,0); finder(18,0); finder(0,18);
+  for (let x=0;x<N;x++) for (let y=0;y<N;y++) if (!inF(x,y) && r() > .52) cells.push([x,y]);
+  return `<svg viewBox="0 0 ${N} ${N}" shape-rendering="crispEdges">${cells.map(([x,y])=>`<rect x="${x}" y="${y}" width="1" height="1" fill="#0f1729"/>`).join('')}</svg>`;
+}
+setInterval(() => {
+  R.qrLeft--; if (R.qrLeft <= 0){ R.qrLeft = 30; R.qrSeed++; const q = $('#qr'); if (q) q.innerHTML = qrSvg(R.qrSeed); }
+  const l = $('#qrLeft'); if (l) l.textContent = R.qrLeft + 's';
+}, 1000);
+
+/* ---------- ride ---------- */
+function ride(){
+  const [route, mode] = R.routes[R.ri++ % R.routes.length];
+  const trip = {t:nowStr(), day:'Today', route, mode, fare:0, note:''};
+  if (R.pass){ trip.note = 'Pass'; toast(`Gate open · ${route}<br>Covered by your ${R.pass.name.toLowerCase()}.`); }
+  else {
+    const charge = Math.max(0, Math.min(FARE, DAY_CAP - R.spentToday, WEEK_CAP - R.spentWeek));
+    if (charge === 0){ trip.note = 'Capped, free ride'; toast(`Gate open · $0.00<br>You've hit your daily cap, rides are free.`); }
+    else if (R.wallet >= charge){
+      R.wallet = +(R.wallet - charge).toFixed(2); trip.fare = charge;
+      R.spentToday += charge; R.spentWeek += charge;
+      const hit = R.spentToday >= DAY_CAP;
+      trip.note = hit ? 'Daily cap reached' : 'Wallet';
+      toast(`Gate open · ${money(charge)}${charge<FARE?' (capped)':''}<br>${hit ? "That's your daily cap. Every other ride today is free." : money(DAY_CAP-R.spentToday)+' to go until the daily cap.'}`);
+      pushTxn({channel:'Gate tap', card:'Wallet', amount:charge, status:'captured', ref:'Ride · '+route});
+    } else {
+      R.owed = +(R.owed + charge).toFixed(2); trip.fare = charge; trip.note = 'Owed';
+      R.spentToday += charge; R.spentWeek += charge;
+      toast(`Gate open · ${money(charge)} owed<br>Your wallet was short. Settle up before the next ride.`);
+      pushTxn({channel:'Gate tap', card:'Wallet', amount:charge, status:'declined', reason:'Insufficient wallet balance', ref:'Ride · '+route+' (boarded, fare owed)'});
+    }
+  }
+  R.trips.unshift(trip); render();
+  const c = $('#capCard'); if (c){ c.animate([{transform:'scale(1)'},{transform:'scale(1.02)'},{transform:'scale(1)'}],{duration:350}); }
+}
+
+/* ---------- sheets ---------- */
+function openSheet(html){ sheet.innerHTML = '<div class="grab"></div>' + html; sheet.classList.add('on'); scrim.classList.add('on'); sheet.scrollTop = 0; }
+function closeSheet(){ sheet.classList.remove('on'); scrim.classList.remove('on'); R.busy = false; }
+
+function buySheet(){
+  const p = products.find(x => x.id === R.sel);
+  const capHint = !R.pass && R.spentToday >= DAY_CAP && (p.id==='day'||p.id==='single') ? `<div class="alert ok" style="margin-top:12px"><div><b>You don't need this today</b>You've already hit today's cap, so the rest of your rides are free.</div></div>` : '';
+  openSheet(`
+    <h2>Buy a fare or pass</h2>
+    <p class="sub">With capping you rarely need a pass. Buy one if you want a fixed price up front.</p>
+    ${products.map(x => `<button class="prod ${R.sel===x.id?'on':''}" data-prod="${x.id}"><div><div class="t">${x.name}</div><div class="s">${x.desc}</div></div><div class="p num">${money(x.price)}</div></button>`).join('')}
+    ${capHint}
+    <div class="label">Pay with</div>
+    ${cards.map(c => `<button class="pm ${R.card===c.id?'on':''}" data-card="${c.id}"><div class="cc ${c.cls}">VISA</div><div class="mid"><div class="t">${c.label}</div><div class="s">Test card${c.ok?'':', always declines'}</div></div><span class="radio"></span></button>`).join('')}
+    <button class="pm ${R.card==='wallet'?'on':''}" data-card="wallet"><div class="cc" style="background:linear-gradient(135deg,#0f2f99,#3a6bff)">F</div><div class="mid"><div class="t">Ferrow wallet</div><div class="s">${money(R.wallet)} available</div></div><span class="radio"></span></button>
+    <div class="sec"><button class="btn" id="payBtn">Pay ${money(p.price)}</button></div>`);
+}
+
+function pay(kind){
+  if (R.busy) return;
+  const isPass = kind === 'pass';
+  const p = isPass ? products.find(x => x.id === R.sel) : {name:'Wallet top up', price:R.topup};
+  const btn = isPass ? $('#payBtn') : $('#topupBtn');
+  R.busy = true; btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Authorizing';
+  setTimeout(() => {
+    R.busy = false;
+    if (R.card === 'wallet'){
+      if (R.wallet < p.price){ btn.disabled = false; btn.textContent = 'Pay ' + money(p.price); toast('Not enough in your wallet. Pick a card or top up first.'); return; }
+      R.wallet = +(R.wallet - p.price).toFixed(2);
+      pushTxn({channel:'App', card:'Wallet', amount:p.price, status:'captured', ref:p.name});
+      return success(p, isPass);
+    }
+    const c = cards.find(x => x.id === R.card);
+    if (!c.ok){
+      pushTxn({channel:'App', card:c.label, amount:p.price, status:'declined', reason:c.reason, ref:p.name});
+      return failure(p, c, isPass);
+    }
+    pushTxn({channel:'App', card:c.label, amount:p.price, status:'captured', ref:p.name});
+    if (!isPass){
+      const settle = Math.min(R.owed, p.price);
+      R.owed = +(R.owed - settle).toFixed(2);
+      R.wallet = +(R.wallet + p.price - settle).toFixed(2);
+    }
+    success(p, isPass);
+  }, 1100);
+}
+
+function success(p, isPass){
+  if (isPass && p.id !== 'single'){
+    const days = {day:0, week:7, month:30}[p.id];
+    const d = new Date(); d.setDate(d.getDate() + days);
+    R.pass = {name:p.name, until: days ? 'until ' + d.toLocaleDateString('en-US',{month:'short',day:'numeric'}) : 'until 3 AM'};
+  }
+  openSheet(`<div class="center"><div class="big-ic" style="background:var(--okSoft);color:var(--ok)">${I.check}</div>
+    <h2>${isPass ? p.name + ' is ready' : money(p.price) + ' added'}</h2>
+    <p class="sub">${isPass ? 'It\'s on your ticket now. Scan or tap at any gate.' : 'Wallet balance is now ' + money(R.wallet) + (R.owed===0?'. Nothing owed.':'.')}</p></div>
+    <button class="btn" data-close data-go="${isPass?'ticket':'home'}">${isPass?'Show ticket':'Done'}</button>
+    <p class="hint center">Receipt sent. It also shows up in the agency console.</p>`);
+  render();
+}
+
+function failure(p, c, isPass){
+  const other = cards.find(x => x.ok);
+  const canWallet = isPass && R.wallet >= p.price;
+  openSheet(`<div class="center"><div class="big-ic" style="background:var(--badSoft);color:var(--bad)">${I.alert}</div>
+    <h2>Payment didn't go through</h2>
+    <p class="sub">Your bank declined ${c.label} (${c.reason.toLowerCase()}). You weren't charged.</p></div>
+    <div class="card" style="padding:12px 14px;margin-bottom:12px;font-size:12.5px;color:var(--ink2)">${isPass ? 'Your ride still works: pay as you go keeps running and fares cap at '+money(DAY_CAP)+' a day.' : 'Your wallet balance is unchanged at '+money(R.wallet)+'.'}</div>
+    <button class="btn" data-retry="${other.id}" data-kind="${isPass?'pass':'topup'}">${I.card} Pay with ${other.label}</button>
+    ${canWallet ? `<button class="btn ghost" data-retry="wallet" data-kind="pass">Use wallet balance (${money(R.wallet)})</button>`:''}
+    <button class="btn ghost" data-close>Not now</button>
+    <p class="hint center">We'll remind you once, not every ride.</p>`);
+}
+
+/* ---------- rider events ---------- */
+document.getElementById('screen').addEventListener('click', e => {
+  const t = e.target.closest('button,[data-close]'); if (!t && e.target !== scrim) return;
+  if (e.target === scrim) return closeSheet();
+  if (t.id === 'tapBtn') return ride();
+  if (t.id === 'payBtn') return pay('pass');
+  if (t.id === 'topupBtn') return pay('topup');
+  if (t.dataset.retry){ R.card = t.dataset.retry; const kind = t.dataset.kind; if (kind === 'pass'){ buySheet(); setTimeout(() => pay('pass'), 250); } else { closeSheet(); go('wallet'); setTimeout(() => pay('topup'), 250); } return; }
+  if (t.hasAttribute('data-close')){ closeSheet(); if (t.dataset.go) go(t.dataset.go); return; }
+  if (t.dataset.go) return go(t.dataset.go);
+  if (t.dataset.act === 'buy'){ if (R.card === 'wallet') R.card = 'c1'; return buySheet(); }
+  if (t.dataset.prod){ R.sel = t.dataset.prod; return buySheet(); }
+  if (t.dataset.card){ R.card = t.dataset.card; return sheet.classList.contains('on') ? buySheet() : render(); }
+  if (t.dataset.topup){ R.topup = +t.dataset.topup; return render(); }
+});
+
+/* ---------- console data ---------- */
+const reasons = ['Insufficient funds','Expired card','Do not honor','Incorrect CVC','Suspected fraud','Processor timeout'];
+const reasonW = [38,17,15,11,6,13];
+const channels = ['Gate tap','Gate tap','Gate tap','App','App','Ticket machine'];
+const brands = ['Visa','Mastercard','Amex','Discover'];
+let seq = 48210;
+const T = [];
+(function seed(){
+  const r = rng(20261128);
+  const pick = (arr, w) => { if (!w) return arr[Math.floor(r()*arr.length)]; let x = r()*w.reduce((a,b)=>a+b,0); for (let i=0;i<arr.length;i++){ if ((x -= w[i]) < 0) return arr[i]; } return arr[0]; };
+  let mins = 9*60+38;
+  for (let i=0;i<64;i++){
+    mins -= 1 + Math.floor(r()*9);
+    const ch = pick(channels);
+    const amt = ch === 'Gate tap' ? pick([2,2,2,1,2.5]) : pick([10,20,20,40,5,20,72]);
+    const roll = r();
+    const status = roll < .13 ? 'declined' : roll < .22 ? 'authorized' : roll < .27 ? 'refunded' : 'captured';
+    const tx = {id:'txn_' + (seq--), mins, channel:ch, card: pick(brands) + ' •••• ' + String(1000 + Math.floor(r()*9000)), amount:amt, status,
+      ref: ch === 'Gate tap' ? 'Ride · ' + pick(['Route 14','Blue Line','Route 22','Green Line','Route 7']) : pick(['Wallet top up','7 day pass','Day pass','30 day pass']), refunded:0};
+    if (status === 'declined') tx.reason = pick(reasons, reasonW);
+    if (status === 'refunded'){ tx.refunded = amt; tx.refundReason = pick(['Double charge at gate','Rider disputed fare','Pass bought by mistake']); }
+    if (status === 'authorized' && ch === 'Gate tap') tx.ref += ' (held until end of day for capping)';
+    T.push(tx);
+  }
+  // a few historical declines to give the breakdown some shape
+  for (let i=0;i<46;i++) T.push({hidden:true, status:'declined', reason: pick(reasons, reasonW), amount:2});
+})();
+
+function timeOf(m){ let h = Math.floor(m/60), mm = m%60; const ap = h>=12?'PM':'AM'; h = h%12||12; return h + ':' + String(mm).padStart(2,'0') + ' ' + ap; }
+function nowMins(){ const d = new Date(); return Math.max(T[0] && !T[0].hidden ? T[0].mins + 1 : 0, 9*60+40 + Math.floor((Date.now() - started)/60000)); }
+const started = Date.now();
+
+function pushTxn(o){
+  const tx = Object.assign({id:'txn_' + (++topSeq), mins:nowMins(), refunded:0, mine:true, fresh:true}, o);
+  T.unshift(tx);
+  renderConsole();
+}
+let topSeq = 48210;
+
+const statusBadge = s => ({authorized:'<span class="badge b-info">Authorized</span>', captured:'<span class="badge b-ok">Captured</span>', declined:'<span class="badge b-bad">Declined</span>', refunded:'<span class="badge b-mut">Refunded</span>', partial:'<span class="badge b-warn">Part refunded</span>'})[s];
+const C = {filter:'all', open:null, refundMode:'full'};
+
+function rows(){ return T.filter(t => !t.hidden); }
+
+function renderConsole(){
+  const all = rows();
+  const cap = all.filter(t => t.status === 'captured' || t.status === 'refunded' || t.status === 'partial');
+  const gross = cap.reduce((a,t)=>a+t.amount,0);
+  const refunds = all.reduce((a,t)=>a+t.refunded,0);
+  const declined = all.filter(t => t.status === 'declined');
+  const attempts = all.length;
+  const approval = (attempts - declined.length) / attempts * 100;
+  const fees = cap.length * 0.05 + gross * 0.022;
+  const held = all.filter(t => t.status === 'authorized').reduce((a,t)=>a+t.amount,0);
+  const net = gross - refunds - fees;
+
+  $('#kpis').innerHTML = [
+    ['Captured volume', money(gross), cap.length + ' payments'],
+    ['Approval rate', approval.toFixed(1) + '%', declined.length + ' declined of ' + attempts],
+    ['Authorized, not captured', money(held), 'Taps held for end of day capping'],
+    ['Refunds', money(refunds), all.filter(t=>t.refunded).length + ' refunds issued'],
+    ['Net to agency', money(net), 'After simulated processing fees']
+  ].map(([l,v,d]) => `<div class="card kpi"><div class="l">${l}</div><div class="v num">${v}</div><div class="d">${d}</div></div>`).join('');
+
+  const counts = {all:all.length, authorized:0, captured:0, declined:0, refunded:0};
+  all.forEach(t => { const k = t.status === 'partial' ? 'refunded' : t.status; counts[k]++; });
+  $('#filters').innerHTML = ['all','authorized','captured','declined','refunded'].map(f => `<button class="${C.filter===f?'on':''}" data-f="${f}">${f[0].toUpperCase()+f.slice(1)} ${counts[f]}</button>`).join('');
+
+  const list = all.filter(t => C.filter === 'all' || t.status === C.filter || (C.filter === 'refunded' && t.status === 'partial'));
+  $('#feed').innerHTML = list.map(t => `<tr class="row ${t.fresh?'new':''}" data-id="${t.id}">
+    <td class="num">${timeOf(t.mins)}</td>
+    <td class="desc"><div class="mono">${t.id}</div><div style="font-size:11.5px;color:var(--ink3)">${t.ref}${t.mine?' · <b style="color:var(--brand)">you</b>':''}</div></td>
+    <td>${t.channel}</td><td>${t.card}</td>
+    <td>${statusBadge(t.status)}${t.reason?`<div style="font-size:11px;color:var(--ink3)">${t.reason}</div>`:''}</td>
+    <td class="amt num">${money(t.amount)}${t.refunded?`<div style="font-size:11px;color:var(--ink3);font-weight:500">${money(t.refunded)} refunded</div>`:''}</td></tr>`).join('');
+  T.forEach(t => t.fresh = false);
+
+  const allDeclines = T.filter(t => t.status === 'declined');
+  const byR = {}; allDeclines.forEach(t => byR[t.reason] = (byR[t.reason]||0) + 1);
+  const sorted = Object.entries(byR).sort((a,b) => b[1]-a[1]);
+  const max = sorted.length ? sorted[0][1] : 1;
+  const soft = new Set(['Insufficient funds','Insufficient wallet balance','Processor timeout','Incorrect CVC']);
+  $('#declineCount').textContent = allDeclines.length + ' in last 24h';
+  $('#reasons').innerHTML = sorted.map(([k,v]) => `<div class="rs"><div class="rs-top"><span>${k}</span><span class="num">${v} · ${Math.round(v/allDeclines.length*100)}%</span></div><div class="bar ${soft.has(k)?'soft':''}"><i style="width:${v/max*100}%"></i></div></div>`).join('')
+    + `<p class="hint" style="margin-top:12px">Lighter bars are recoverable: the rider can retry, switch card or top up. Darker bars need a new card.</p>`;
+
+  $('#settle').innerHTML = `
+    <div class="srow"><span>Captured payments</span><span class="num">${money(gross)}</span></div>
+    <div class="srow"><span>Refunds</span><span class="num">−${money(refunds).slice(1)}</span></div>
+    <div class="srow"><span>Processing fees (2.2% + $0.05, simulated)</span><span class="num">−${money(fees).slice(1)}</span></div>
+    <div class="srow"><span>Held authorizations</span><span class="num" style="color:var(--ink3)">${money(held)} pending</span></div>
+    <div class="srow total"><span>Net payout</span><span class="num">${money(net)}</span></div>
+    <div class="payout">Batch closes at 11:59 PM. Payout lands next business day.</div>`;
+  if (C.open) drawer(C.open, true);
+}
+
+/* ---------- drawer + refund ---------- */
+function drawer(id, keep){
+  const t = T.find(x => x.id === id); if (!t) return;
+  C.open = id; if (!keep) C.refundMode = null;
+  const left = +(t.amount - t.refunded).toFixed(2);
+  const tl = [`<li class="info">Authorization requested<small>${timeOf(t.mins)} · ${t.channel}</small></li>`];
+  if (t.status === 'declined') tl.push(`<li class="bad">Declined by issuer<small>${t.reason}</small></li>`);
+  else tl.push(`<li class="ok">Authorized<small>Auth code A${t.id.slice(-5)}</small></li>`);
+  if (['captured','refunded','partial'].includes(t.status)) tl.push(`<li class="ok">Captured<small>${t.channel === 'Gate tap' ? 'End of day, after capping' : 'Immediately'}</small></li>`);
+  if (t.refunded) tl.push(`<li>Refunded ${money(t.refunded)}<small>${t.refundReason}</small></li>`);
+
+  let foot = '';
+  if (t.status === 'authorized') foot = `<button class="btn" data-capture>Capture ${money(t.amount)} now</button><p class="hint">Gate taps are held and captured at end of day so the fare cap can be applied first.</p>`;
+  else if ((t.status === 'captured' || t.status === 'partial') && left > 0){
+    if (!C.refundMode) foot = `<button class="btn ghost" data-refund-start>Refund this payment</button>`;
+    else foot = `
+      <div class="seg"><button class="${C.refundMode==='full'?'on':''}" data-mode="full">Full ${money(left)}</button><button class="${C.refundMode==='partial'?'on':''}" data-mode="partial">Partial</button></div>
+      ${C.refundMode==='partial'?`<div class="field"><label for="ramt">Amount (max ${money(left)})</label><input id="ramt" type="number" step="0.01" min="0.01" max="${left}" value="${Math.min(1,left).toFixed(2)}"></div>`:''}
+      <div class="field"><label for="rreason">Reason</label><select id="rreason"><option>Double charge at gate</option><option>Rider disputed fare</option><option>Pass bought by mistake</option><option>Service disruption credit</option></select></div>
+      <div class="field"><button class="btn danger" data-refund-go>Issue refund</button><button class="btn ghost" data-refund-cancel>Cancel</button></div>
+      <p class="hint">Refunds go back to the original card in 5 to 10 business days. Wallet payments are refunded instantly.</p>`;
+  } else if (t.status === 'declined') foot = `<p class="hint" style="margin:0">Nothing to refund. The rider was ${t.reason.startsWith('Insufficient wallet') ? 'let through and the fare is owed on their account' : 'shown a recovery screen in the app'}.</p>`;
+  else foot = `<p class="hint" style="margin:0">Fully refunded.</p>`;
+
+  $('#drawer').innerHTML = `
+    <div class="dh"><div><div class="mono">${t.id}</div><h3 class="num">${money(t.amount)}</h3><div style="margin-top:4px">${statusBadge(t.status)}</div></div><button class="x" data-close-drawer aria-label="Close">×</button></div>
+    <div class="db">
+      <div class="dl"><span>Description</span><b>${t.ref}</b></div>
+      <div class="dl"><span>Channel</span><b>${t.channel}</b></div>
+      <div class="dl"><span>Payment method</span><b>${t.card}</b></div>
+      <div class="dl"><span>Time</span><b>Today, ${timeOf(t.mins)}</b></div>
+      ${t.reason?`<div class="dl"><span>Decline reason</span><b style="color:var(--bad)">${t.reason}</b></div>`:''}
+      ${t.refunded?`<div class="dl"><span>Refunded</span><b>${money(t.refunded)}</b></div>`:''}
+      <div class="dl"><span>Processor</span><b>Simulated acquirer</b></div>
+      <ul class="tl">${tl.join('')}</ul>
+    </div>
+    <div class="df">${foot}</div>`;
+  $('#drawer').classList.add('on'); $('#dscrim').classList.add('on');
+}
+function closeDrawer(){ C.open = null; $('#drawer').classList.remove('on'); $('#dscrim').classList.remove('on'); }
+
+$('#feed').addEventListener('click', e => { const tr = e.target.closest('tr[data-id]'); if (tr) drawer(tr.dataset.id); });
+$('#filters').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b){ C.filter = b.dataset.f; renderConsole(); } });
+$('#dscrim').addEventListener('click', closeDrawer);
+$('#drawer').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const t = T.find(x => x.id === C.open);
+  if (b.hasAttribute('data-close-drawer')) return closeDrawer();
+  if (b.hasAttribute('data-capture')){ t.status = 'captured'; t.ref = t.ref.replace(' (held until end of day for capping)',''); return renderConsole(); }
+  if (b.hasAttribute('data-refund-start')){ C.refundMode = 'full'; return drawer(t.id, true); }
+  if (b.dataset.mode){ C.refundMode = b.dataset.mode; return drawer(t.id, true); }
+  if (b.hasAttribute('data-refund-cancel')){ C.refundMode = null; return drawer(t.id, true); }
+  if (b.hasAttribute('data-refund-go')){
+    const left = +(t.amount - t.refunded).toFixed(2);
+    let amt = C.refundMode === 'partial' ? +$('#ramt').value : left;
+    if (!(amt > 0) || amt > left + 1e-9){ $('#ramt').style.borderColor = 'var(--bad)'; return; }
+    t.refunded = +(t.refunded + amt).toFixed(2); t.refundReason = $('#rreason').value;
+    t.status = t.refunded >= t.amount - 1e-9 ? 'refunded' : 'partial';
+    if (t.mine && t.card === 'Wallet') R.wallet = +(R.wallet + amt).toFixed(2);
+    C.refundMode = null; renderConsole(); render();
+  }
+});
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
+function setTab(tab){
+  document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-selected', x.dataset.tab === tab));
+  $('#view-rider').classList.toggle('on', tab === 'rider');
+  $('#view-console').classList.toggle('on', tab === 'console');
+  closeDrawer(); $('#tryPop').classList.remove('on');
+  history.replaceState(null, '', tab === 'console' ? '#console' : '#rider');
+}
+$('#tryToggle').addEventListener('click', () => $('#tryPop').classList.toggle('on'));
+document.addEventListener('keydown', e => { if (e.key === 'Escape'){ closeDrawer(); closeSheet(); } });
+
+render(); renderConsole();
+if (location.hash === '#console') setTab('console');
+})();
+</script>
+</body>
+</html>
