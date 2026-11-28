@@ -4,7 +4,17 @@ A clickable concept of a transit payment app and the payment gateway console beh
 
 **Live demo:** https://pragyapanda.github.io/transit-pay-prototype/
 
-Try this: on the rider app, tap **Tap to ride** twice and watch the daily fare cap fill up, so the next ride is free. Then buy a 7 day pass with the test card ending 0002, see it decline, and recover with the card ending 4242. Switch to **Agency console**, find your purchase at the top of the feed and refund it.
+## Start here
+
+Picture a rider who takes the bus and pays per trip. She should never pay more than a day pass would cost, or have to guess whether to buy one. Fare capping does that: once her rides add up to the daily cap, the rest are free. The transit agency, meanwhile, has to handle declined cards and refunds.
+
+Ferrow tests both sides. The rider app counts each $2 ride toward a $5 daily cap and offers another card when one declines. The agency console shows every payment, why some failed, and lets staff refund.
+
+### What to look for in 2 minutes
+
+1. In the rider app, tap **Tap to ride** twice and watch the daily fare cap fill up, so the next ride is free.
+2. Buy a 7 day pass with the test card ending 0002, see it decline, and recover with the card ending 4242.
+3. Switch to **Agency console**, find your purchase at the top of the feed and refund it.
 
 ![Ferrow rider app in a phone frame on desktop, showing a wallet balance, the daily fare cap filled to $5.00 and a message that the rest of today's rides are free](docs/screenshots/rider-fare-cap.png)
 
