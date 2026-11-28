@@ -17,7 +17,8 @@ Try this: on the rider app, tap **Tap to ride** twice and watch the daily fare c
 | Tools | Built with Claude Code. Plain HTML, CSS and JavaScript in a single `index.html`. |
 | Case study | https://pragya-panda.pages.dev/work/us-payments/ |
 
-<!-- TODO (Pragya): one or two sentences on your actual role and scope, in your own words. Keep any private details out. -->
+<!-- DRAFT: replace with your own words -->
+I was the product manager for the US launch of the original product, a real time payments platform for transit with a rider app and the gateway behind it. I owned the roadmap, priorities and product quality end to end, including the commercial and technical integration with regional payment processors.
 
 ## Problem
 
@@ -25,7 +26,8 @@ Riders in a mid sized US city pay for transit in too many ways that don't talk t
 
 The agency has the mirror image of that problem. Payments arrive from gates, ticket machines and an app through different channels, so finance can't see one clean view of what was authorized, what was captured, what failed and why, or what will land in the bank tomorrow. Every refund is a ticket to a vendor.
 
-<!-- TODO (Pragya): add the one rider or agency moment that convinced you this was worth building. -->
+<!-- DRAFT: replace with your own words -->
+The case on the original product was simple: US transit agencies needed a payment app and gateway that worked with their regional payment processors so riders could pay digitally. Once we had transaction analytics, failure rates told us which problems to fix first.
 
 ## Users and non users
 
@@ -34,6 +36,8 @@ The prototype is built for two people. The first is a daily rider who pays per t
 It isn't built for unbanked or cash only riders (they need retail reload and a physical card, which is a separate track), for paratransit booking, for transit planners looking at ridership, or for the payment processor's own operations staff.
 
 ## Key decisions and tradeoffs
+
+<!-- DRAFT: replace with your own words -->
 
 **1. Fare capping instead of asking riders to pick a pass.** Every ride counts toward a daily cap ($5.00) and a weekly cap ($20.00). Once you've paid the cap, further rides are free. I rejected keeping passes as the main product because it pushes the risk onto riders: buy a pass and ride less than planned, and you've overpaid. Passes stay in the app for people who want a fixed price up front, but the app tells you when you don't need one.
 
@@ -44,8 +48,6 @@ It isn't built for unbanked or cash only riders (they need retail reload and a p
 **4. Authorize at the gate, capture at end of day.** Gate taps are authorized immediately and held, then captured once the day's cap has been applied. Capturing every tap in real time would mean refunding the overcharge later, which shows up on statements as confusing extra lines. The tradeoff is that the agency's settled numbers lag the day by a batch.
 
 **5. Decline reasons in the console, grouped by whether they're recoverable.** Insufficient funds or a timeout can be fixed by the rider in the app; an expired or blocked card can't. Splitting them tells the agency which declines a better recovery flow would win back. A single "decline rate" number was simpler but didn't point at anything to fix.
-
-<!-- TODO (Pragya): check these decisions against what you actually decided and swap in the ones that mattered most. -->
 
 ## What's faked
 
@@ -71,13 +73,17 @@ Supporting metrics:
 
 Counter metric: fare revenue per rider. Capping and "board now, pay later" should raise ridership and convenience, but if revenue per rider drops faster than ridership rises, the cap is set wrong or the debt policy is being abused.
 
-<!-- TODO (Pragya): add the real direction or rough size of movement you saw, if you can share it. -->
+<!-- DRAFT: replace with your own words -->
+For what happened on the original product (the US payment app and gateway launched and integrated with regional payment processors), see the [case study](https://pragya-panda.pages.dev/work/us-payments/); every number in this prototype is simulated.
 
 ## What I'd test next
 
 Whether riders understand the cap before they hit it (copy test on the progress card). Whether "board now, pay later" gets settled at the same rate for regular riders and first week riders. Whether finance users trust the console's net payout number enough to stop exporting to a spreadsheet.
 
-<!-- TODO (Pragya): What I learned. Write this in your own voice: what surprised you, what you'd do differently, what you'd tell another PM launching payments for a transit agency. -->
+## What I learned
+
+<!-- DRAFT: replace with your own words -->
+Letting transaction analytics and failure rates set priorities was the most useful habit from the original product. A single decline number doesn't tell anyone what to fix, which is why the console here splits declines by whether the rider can recover. Integrating with regional processors was commercial work as much as technical work, and a PM launching payments for an agency should plan for both. I'd also put monitoring in place before launch: on a related telemetry product I defined real time dashboards and alerting so problems surfaced before riders reported them, and payments deserve the same.
 
 ## Screenshots
 
