@@ -27,8 +27,7 @@ Ferrow tests both sides. The rider app counts each $2 ride toward a $5 daily cap
 | Tools | Built with Claude Code. Plain HTML, CSS and JavaScript in a single `index.html`. |
 | Case study | https://pragya-panda.pages.dev/work/us-payments/ |
 
-<!-- DRAFT: replace with your own words -->
-I was the product manager for the US launch of the original product, a real time payments platform for transit with a rider app and the gateway behind it. I owned the roadmap, priorities and product quality end to end, including the commercial and technical integration with regional payment processors.
+I was the product manager on the original product, a real time payments platform for US transit systems. I owned its roadmap, priorities and product quality end to end. I led the US launch of the payment app and the payment gateway, including the commercial and technical integration with regional payment processors.
 
 ## Problem
 
@@ -36,8 +35,7 @@ Riders in a mid sized US city pay for transit in too many ways that don't talk t
 
 The agency has the mirror image of that problem. Payments arrive from gates, ticket machines and an app through different channels, so finance can't see one clean view of what was authorized, what was captured, what failed and why, or what will land in the bank tomorrow. Every refund is a ticket to a vendor.
 
-<!-- DRAFT: replace with your own words -->
-The case on the original product was simple: US transit agencies needed a payment app and gateway that worked with their regional payment processors so riders could pay digitally. Once we had transaction analytics, failure rates told us which problems to fix first.
+On the original product the case was simple. US transit agencies needed a payment app and gateway that worked with their regional payment processors, so riders could pay digitally. We started from the agencies' requirements. Once the platform was live, transaction analytics and payment failure rates told us what to fix first.
 
 ## Users and non users
 
@@ -46,8 +44,6 @@ The prototype is built for two people. The first is a daily rider who pays per t
 It isn't built for unbanked or cash only riders (they need retail reload and a physical card, which is a separate track), for paratransit booking, for transit planners looking at ridership, or for the payment processor's own operations staff.
 
 ## Key decisions and tradeoffs
-
-<!-- DRAFT: replace with your own words -->
 
 **1. Fare capping instead of asking riders to pick a pass.** Every ride counts toward a daily cap ($5.00) and a weekly cap ($20.00). Once you've paid the cap, further rides are free. I rejected keeping passes as the main product because it pushes the risk onto riders: buy a pass and ride less than planned, and you've overpaid. Passes stay in the app for people who want a fixed price up front, but the app tells you when you don't need one.
 
@@ -83,8 +79,7 @@ Supporting metrics:
 
 Counter metric: fare revenue per rider. Capping and "board now, pay later" should raise ridership and convenience, but if revenue per rider drops faster than ridership rises, the cap is set wrong or the debt policy is being abused.
 
-<!-- DRAFT: replace with your own words -->
-For what happened on the original product (the US payment app and gateway launched and integrated with regional payment processors), see the [case study](https://pragya-panda.pages.dev/work/us-payments/); every number in this prototype is simulated.
+On the original product, the US payment app and payment gateway launched, integrated with regional payment processors. The [case study](https://pragya-panda.pages.dev/work/us-payments/) has the details. Every number in this prototype is simulated.
 
 ## What I'd test next
 
@@ -92,8 +87,7 @@ Whether riders understand the cap before they hit it (copy test on the progress 
 
 ## What I learned
 
-<!-- DRAFT: replace with your own words -->
-Letting transaction analytics and failure rates set priorities was the most useful habit from the original product. A single decline number doesn't tell anyone what to fix, which is why the console here splits declines by whether the rider can recover. Integrating with regional processors was commercial work as much as technical work, and a PM launching payments for an agency should plan for both. I'd also put monitoring in place before launch: on a related telemetry product I defined real time dashboards and alerting so problems surfaced before riders reported them, and payments deserve the same.
+The most useful habit from the original product was letting transaction analytics and failure rates set priorities. A single decline number doesn't tell anyone what to fix. That's why the console here splits declines by whether the rider can recover. Integrating with regional processors was commercial work as much as technical work, so plan for both. Payments also need monitoring from launch. On Heartbeat360, an IoT telemetry product, I defined real time dashboards and alerting so we'd see problems before riders did. A payments platform deserves the same.
 
 ## Screenshots
 
